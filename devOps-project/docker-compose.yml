@@ -1,0 +1,44 @@
+services:
+  app:
+    build: .
+    container_name: ecommerce-app
+    restart: unless-stopped
+
+    ports:
+      - "8081:8081"
+
+    environment:
+      PORT: 8081
+      MONGO_URI: mongodb://mongo:27017/matjar_db
+
+    depends_on:
+      - mongo
+
+    networks:
+      - backend
+
+    security_opt:
+      - no-new-privileges:true
+
+    read_only: true
+
+    tmpfs:
+      - /tmp
+
+  mongo:
+    image: mongo:7
+    container_name: mongo
+    restart: unless-stopped
+
+    volumes:
+      - mongo-data:/data/db
+
+    networks:
+      - backend
+
+volumes:
+  mongo-data:
+
+networks:
+  backend:
+    driver: bridge
